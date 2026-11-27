@@ -2,10 +2,54 @@
 
 Run:  streamlit run app.py
 Needs: data/price_paid_bham_clean.csv  (from src/clean_price_paid.py)
+
+Data for Streamlit Cloud
+-------------------------
+The cleaned CSV (2.0 MB, 14,143 rows) is committed to the repo at
+data/price_paid_bham_clean.csv, so Streamlit Cloud can read it from the
+repo checkout. That is the intended setup — see .gitignore, which
+ignores data/*.csv EXCEPT this file.
+
+Why commit it? HM Land Registry Price Paid Data is public data published
+under the Open Government Licence v3.0. The 129 MB yearly source file is
+far too large to download on every Cloud start, and a 2.0 MB cleaned file
+is well under GitHub's 100 MB per-file limit.
+
+Fallback: if the local file is missing (e.g. a fresh clone without the
+data file), the app tries the same file from the GitHub raw URL
+(https://raw.githubusercontent.com/chasimarshad-bot/birmingham-housing-affordability/main/data/price_paid_bham_clean.csv).
+If that also fails, it stops with a clear message instead of crashing.
 """
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+
+BASE_DIR = Path(__file__).parent
+DATA_LOCAL = BASE_DIR / "data" / "price_paid_bham_clean.csv"
+DATA_URL = (
+    "https://raw.githubusercontent.com/chasimarshad-bot/"
+    "birmingham-housing-affordability/main/data/price_paid_bham_clean.csv"
+)
+MEDIAN_PAY = 35_989  # Birmingham resident median full-time pay, ONS ASHE 2025
+
+
+@st.cache_data
+def load_data() -> pd.DataFrame:
+    """Load the cleaned Price Paid file, locally first, then from GitHub."""
+    if DATA_LOCAL.exists():
+        return pd.read_csv(DATA_LOCAL, parse_dates=["date_of_transfer"])
+    try:
+        return pd.read_csv(DATA_URL, parse_dates=["date_of_transfer"])
+    except Exception as exc:  # noqa: BLE001 — show a friendly message, not a traceback
+        st.warning(
+            "No data yet — run `python src/clean_price_paid.py --year 2025` "
+            "first, or check that data/price_paid_bham_clean.csv is in the repo."
+        )
+        st.caption(f"Data load failed: {exc}")
+        st.stop()
+
 
 st.set_page_config(page_title="Afford to Live in Birmingham", layout="wide")
 st.title("Where can you actually afford to live in Birmingham?")
@@ -14,15 +58,8 @@ st.caption(
     "Resident median full-time pay in Birmingham: £35,989/yr."
 )
 
-try:
-    df = pd.read_csv("data/price_paid_bham_clean.csv",
-                     parse_dates=["date_of_transfer"])
-except FileNotFoundError:
-    st.warning("No data yet — run `python src/clean_price_paid.py --year 2025` first.")
-    st.stop()
-
+df = load_data()
 df = df[df["ppd_category"] == "A"]  # standard sales only
-MEDIAN_PAY = 35_989
 
 budget = st.sidebar.slider("Your max budget (£)", 100_000, 600_000, 250_000, 10_000)
 prop_types = st.sidebar.multiselect(
@@ -45,18 +82,28 @@ by_area = by_area.sort_values("median_price")
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Sales in your budget", f"{len(view):,}")
-col2.metric("Cheapest district (median)", by_area.iloc[0]["postcode_district"]
-            if len(by_area) else "—")
-col3.metric("Median price-to-income (cheapest)",
-            f"{by_area.iloc[0]['price_to_income']}×" if len(by_area) else "—")
+if len(by_area):
+    col2.metric("Cheapest district (median)", by_area.iloc[0]["postcode_district"])
+    col3.metric("Median price-to-income (cheapest)",
+                f"{by_area.iloc[0]['price_to_income']}×")
+else:
+    col2.metric("Cheapest district (median)", "—")
+    col3.metric("Median price-to-income (cheapest)", "—")
+
+if view.empty or by_area.empty:
+    st.info(
+        "No sales match those filters — try raising your budget, "
+        "or selecting more property types / towns."
+    )
+    st.stop()
 
 fig = px.bar(by_area, x="postcode_district", y="median_price",
              color="price_to_income",
              title="Median sale price by postcode district (in budget)",
              labels={"median_price": "Median price (£)",
                      "postcode_district": "Postcode district"})
-st.plotly_chart(fig, use_container_width=True)
-st.dataframe(by_area, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
+st.dataframe(by_area, width="stretch")
 st.caption("Ward-level view comes next: map each postcode via the ONS "
            "National Statistics Postcode Lookup, then join to wards in "
            "sql/schema.sql — postcode district is only a rough proxy.")

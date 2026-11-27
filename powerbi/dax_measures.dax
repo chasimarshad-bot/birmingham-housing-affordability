@@ -1,0 +1,111 @@
+// ============================================================================
+// Birmingham housing affordability — DAX measures
+// File: powerbi/dax_measures.dax
+// How to use: in Power BI Desktop, go to the `properties` table
+// (rename the imported CSV query to `properties` first — see
+// powerbi/README.md Step 1), then Home > New measure, paste one measure
+// at a time, and rename it to the name before the `=` sign.
+//
+// Table names used here:
+//   properties        — the full cleaned CSV, data/price_paid_bham_clean.csv
+//                       (standard sales only, filtered in Power Query)
+//   earnings          — powerbi/earnings.csv (ONS ASHE 2025)
+//   'Date'            — a Date table built with CALENDAR (see README Step 4)
+//   district_summary  — powerbi/district_summary.csv (pre-aggregated;
+//                       use its columns directly, do NOT re-apply MEDIAN
+//                       to them — they are already medians)
+// ============================================================================
+
+// --- Core counts ------------------------------------------------------------
+
+Sales Count =
+COUNTROWS ( properties )
+
+// --- Prices -----------------------------------------------------------------
+
+Median Price =
+MEDIAN ( properties[price] )
+
+Mean Price =
+AVERAGE ( properties[price] )
+
+// --- Pay and affordability --------------------------------------------------
+// Resident pay comes from the earnings table, NOT a hard-coded number,
+// so the source stays visible. If this returns blank, check that
+// powerbi/earnings.csv loaded with geography = "resident", year = 2025.
+
+Resident Median Pay =
+CALCULATE (
+    SELECTEDVALUE ( earnings[median_full_time_annual_pay_gbp] ),
+    earnings[geography] = "resident",
+    earnings[year] = 2025
+)
+
+Affordability Ratio =
+DIVIDE ( [Median Price], [Resident Median Pay] )
+// City-wide this is 6.53x (£235,000 / £35,989). Lower = more affordable.
+
+// --- Budget -----------------------------------------------------------------
+
+% Under £250k =
+DIVIDE (
+    CALCULATE ( [Sales Count], properties[price] <= 250000 ),
+    [Sales Count]
+)
+// City-wide this is 58.0% for standard sales. Change 250000 to any
+// budget to get that budget's share.
+
+// % in Budget needs a What-if parameter first (see README Step 6):
+//   Modelling > New parameter > Numeric range, name it Budget,
+//   Minimum 100000, Maximum 600000, Increment 10000, Default 250000.
+// Power BI creates a 'Budget' table with a [Budget Value] measure.
+// Then use:
+% in Budget =
+DIVIDE (
+    CALCULATE ( [Sales Count], properties[price] <= [Budget Value] ),
+    [Sales Count]
+)
+
+// --- New-build premium ------------------------------------------------------
+
+New-build Premium % =
+DIVIDE (
+    CALCULATE ( [Median Price], properties[new_build] = "Y" )
+        - CALCULATE ( [Median Price], properties[new_build] = "N" ),
+    CALCULATE ( [Median Price], properties[new_build] = "N" )
+)
+// City-wide: new-build median £292,000 vs existing £232,000 (+25.9%).
+
+// --- Growth — READ THIS FIRST -----------------------------------------------
+// HONEST LIMIT: the current dataset is 2025 ONLY (1 Jan–23 Dec 2025).
+// There is no 2019–2024 data in properties, so Price Growth YoY will
+// return BLANK until earlier years are added with
+// python src/clean_price_paid.py --year 2019 (and 2020–2024).
+// Do NOT present a YoY chart from this data. Keep the formula below
+// ready, and add the earlier years first. The monthly trend within
+// 2025 (e.g. the March volume spike) is a volume story, not a price
+// growth story.
+
+Price Growth YoY =
+DIVIDE (
+    [Median Price]
+        - CALCULATE (
+            [Median Price],
+            SAMEPERIODLASTYEAR ( 'Date'[Date] )
+        ),
+    CALCULATE (
+        [Median Price],
+        SAMEPERIODLASTYEAR ( 'Date'[Date] )
+    )
+)
+
+// --- Date table (create as a new table, not a measure) ----------------------
+// Modelling > New table, paste:
+//   Date = CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2025, 12, 31 ) )
+// Then add calculated columns (New column on the Date table):
+//   Year = YEAR ( 'Date'[Date] )
+//   Month Number = MONTH ( 'Date'[Date] )
+//   Month Name = FORMAT ( 'Date'[Date], "mmm yyyy" )
+//   Quarter = "Q" & FORMAT ( 'Date'[Date], "Q" )
+// Relate 'Date'[Date] to properties[date_of_transfer] (single direction).
+// Do NOT use properties[date_of_transfer] directly as a chart axis.
