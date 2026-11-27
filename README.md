@@ -1,0 +1,106 @@
+# Where Can You Actually Afford to Live in Birmingham?
+
+A portfolio data-analysis project for a Birmingham-based Data Analyst job search.
+It answers, with real UK open data: **which Birmingham wards are most and
+least affordable, where prices have grown fastest since 2019, and what you
+trade off for a cheaper ward?**
+
+Stack: Python (pandas, Plotly) · SQL (SQLite / PostgreSQL) · Streamlit · Power BI
+
+## The business questions
+
+1. Which wards are most / least affordable, comparing median house price to
+   local median earnings (price-to-income ratio)?
+2. Where have prices grown fastest since 2019, and where have they stalled?
+3. What is the trade-off — is a cheaper ward cheaper because of higher crime,
+   longer commutes, or fewer good schools?
+4. Where is the best value for a first-time buyer or renter on a given budget?
+
+## Data — all free, all real, all Open Government Licence
+
+| Dataset | What it gives | Source (checked 2026-11-27) |
+|---|---|---|
+| HM Land Registry Price Paid Data, yearly file | Every sale in England & Wales: price, date, postcode, property type, new-build, tenure | https://www.gov.uk/government/statistical-data-sets/price-paid-data-yearly-file — 2025 file 129 MB, 2024 file 157 MB; direct file pattern `https://price-paid-data.publicdata.landregistry.gov.uk/pp-2025.csv` |
+| ONS Annual Survey of Hours and Earnings (ASHE) 2025, provisional | Median full-time pay | Birmingham **residents**: £35,989/yr (April 2025). People **working in** Birmingham: £38,556/yr. Use the resident figure for affordability — it is the pay of people who live there. Source: https://www.birmingham.gov.uk/download/downloads/id/2867/average_earnings_2023.pdf (Birmingham City Council summary of ASHE 2025) and ONS ASHE Table 8.7a (residents) / 7.7a (workplace) |
+| ONS Census 2021 / Index of Multiple Deprivation | Income, tenure, deprivation by ward / LSOA | Via ONS / GOV.UK — add the exact download link when you pull it |
+| Police.uk — Crime and ASB, monthly | Crime type, month, LSOA code/name, anonymised lat/lon | https://data.police.uk/about/ — monthly archives at `https://data.police.uk/data/archive/[year]-[month].zip`, Oct 2023–Sep 2026 at time of checking. Use the Custom CSV Download for West Midlands Police only — do not download the 19m-row national dump |
+| ONS National Statistics Postcode Lookup (NSPL) | Postcode → ward / LSOA / local authority | Use this to map each sale's postcode to a ward. Do not guess ward from postcode district alone |
+
+Attribution (required): "Contains HM Land Registry data © Crown copyright
+and database right 2021. This data is licensed under the Open Government
+Licence v3.0." Aggregate by ward — do not publish individual addresses.
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Download + clean Price Paid (downloads the 2025 yearly file, ~129 MB,
+#    keeps Birmingham postcodes only, writes data/price_paid_bham_clean.csv
+#    and data/birmingham.db)
+python src/clean_price_paid.py --year 2025
+
+# 2. Run the analysis queries
+sqlite3 data/birmingham.db < sql/analysis_queries.sql
+
+# 3. Launch the dashboard
+streamlit run app.py
+```
+
+Power BI second: rebuild the same measures in `powerbi/` with Power Query
+and DAX — `Affordability ratio = Median price / Median annual pay` and
+`Price growth YoY`. That is the version most Birmingham employers use daily.
+
+## Repo layout
+
+```
+README.md                  — question, sources, findings template
+requirements.txt           — pandas, plotly, streamlit
+app.py                     — Streamlit dashboard (budget / ward / property-type filters)
+src/clean_price_paid.py    — download + clean Land Registry data into CSV + SQLite
+sql/schema.sql             — properties, wards, earnings, crime tables
+sql/analysis_queries.sql   — 8 analytical queries (CTEs, window functions, ranking)
+notebooks/01_eda.md        — EDA plan: what to check before you trust any chart
+powerbi/README.md          — Power BI build notes (Power Query + DAX measures)
+data/                      — generated files only; raw downloads are NOT committed
+```
+
+## Findings (verified 2026-11-27 — see `notebooks/findings_2025_district.md`)
+
+District level only so far — ward mapping (NSPL) has not run yet, so no
+ward finding can be stated. Standard sales only (`ppd_category = 'A'`,
+n = 10,419 of 14,143 rows; the £230,000 figure quoted earlier was the
+all-rows median, including category B).
+
+- City-wide median (standard sales): **£235,000** — **6.53×** Birmingham
+  resident median pay (£35,989).
+- Cheapest districts (n ≥ 50): B6 £170,000 (4.72×), B18 £173,250, B21
+  £180,000 (5.00×). Most expensive: B48 £435,000 (12.09×, Bromsgrove
+  district), B47 £375,000, B17 £335,000.
+- By type (median): flats £154,000, terraced £215,000, semi-detached
+  £260,000, detached £405,000. New-build median £292,000 vs £232,000
+  existing (+25.9%).
+- A £250,000 budget covers 58.0% of standard sales; £200,000 covers 32.8%.
+- March 2025 volume spiked (1,556 standard sales) then fell to 482 in
+  April — do not read March as a price trend.
+- Not yet answerable: fastest price growth since 2019 (no pre-2025 data
+  in the DB), and the crime trade-off (crime table empty).
+
+Main limitation: postcode district is a rough proxy for ward, and
+city-wide pay is used for every district.
+
+## Status
+
+Scaffolded 2026-11-27 by Baz. Data downloaded 2026-11-27: 2025 Price Paid
+file (1,004,363 sales nationally), 14,143 Birmingham sales kept in
+`data/price_paid_bham_clean.csv` and `data/birmingham.db`
+(2025-01-01 to 2025-12-23, 44 postcode districts, median price £230,000
+across all rows / £235,000 for standard sales only).
+First findings written 2026-11-27 in
+`notebooks/findings_2025_district.md` — district level only; the ward
+queries (Q1–Q4) return a single blank row because `ward_code` is NULL on
+every row, and Q8 is empty because no crime data is loaded yet.
+Next step: NSPL postcode → ward mapping, then re-run Q1–Q4; and fix the
+category-B discrepancy in `src/clean_price_paid.py` (docstring says
+standard sales only, code keeps category B).
