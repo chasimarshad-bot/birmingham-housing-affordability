@@ -152,8 +152,10 @@ If you only want a dashboard to show quickly:
 
 ## Step 9 — Export for the portfolio
 
-The committed `.pbix` and PDF are the existing 2026-11-28 exports. Refresh
-the report from the current privacy-minimized CSV before replacing them.
+The committed `.pbix` and PDF are the existing 2026-11-28 exports. They
+predate the privacy-minimized CSV and may retain the previous source columns.
+Rebuild and inspect the embedded model from the current CSV before replacing
+or redistributing these artifacts.
 
 1. File > Export > **Export to PDF** — save as
    `powerbi/birmingham-housing-affordability.pdf`.
