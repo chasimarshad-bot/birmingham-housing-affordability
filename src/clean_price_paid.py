@@ -71,9 +71,10 @@ def main(year: int) -> None:
         "duration", "town", "district", "county", "ppd_category",
         "postcode_district",
     ]
-    out_csv = ROOT / "data" / "price_paid_bham_clean.csv"
-    bham[public_cols].to_csv(out_csv, index=False)
-    print(f"Wrote {out_csv} ({len(bham):,} rows)")
+    if year == 2025:
+        out_csv = ROOT / "data" / "price_paid_bham_clean.csv"
+        bham[public_cols].to_csv(out_csv, index=False)
+        print(f"Wrote {out_csv} ({len(bham):,} rows)")
 
     db_path = ROOT / "data" / "birmingham.db"
     schema = (ROOT / "sql" / "schema.sql").read_text()
@@ -84,7 +85,12 @@ def main(year: int) -> None:
             "town", "district", "ppd_category"]
     rows = bham[cols].copy()
     rows["date_of_transfer"] = rows["date_of_transfer"].dt.strftime("%Y-%m-%d")
-    rows.to_sql("properties", conn, if_exists="append", index=False)
+    insert_sql = """INSERT OR REPLACE INTO properties
+        (transaction_id, price, date_of_transfer, postcode,
+         postcode_district, property_type, new_build, duration,
+         town, district, ppd_category)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+    conn.executemany(insert_sql, rows.itertuples(index=False, name=None))
     conn.execute(
         "INSERT OR IGNORE INTO earnings VALUES "
         "('Birmingham', 'resident', 2025, 35989, 'ONS ASHE Table 8.7a'),"

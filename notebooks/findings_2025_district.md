@@ -8,15 +8,15 @@ Checked 2026-11-27 by Asim, from `data/birmingham.db` /
 Running `sqlite3 data/birmingham.db < sql/analysis_queries.sql` does **not**
 give ward findings yet:
 
-- **Q1–Q4 collapse to one blank row.** Every row has `ward_code IS NULL`
-  (0 of 14,143 rows mapped to a ward), so the "ward" median is just the
-  city-wide median, £235,000.
+- **Q1–Q5 return no ward rows.** Every row has `ward_code IS NULL`
+  (0 of 14,143 rows mapped to a ward); the queries now exclude unmapped
+  rows instead of presenting them as a blank "ward".
 - **Q3–Q4 (growth since 2019) cannot run meaningfully.** The database holds
   2025 only (1 Jan–23 Dec 2025). There is no 2019 data in it.
 - **Q8 returns nothing.** `crime_monthly` is empty (0 rows) and `wards` is
   empty — no Police.uk data has been loaded yet.
-- **Q5–Q6 report means, not medians**, despite the file's framing. Use the
-  medians below instead for the headline numbers.
+- **Q5–Q6 report means.** The headline property-type and new-build
+  comparisons below use medians, so those statistics should not be mixed.
 - **Q7 works** and is the most useful query as written.
 
 ## Correction to the earlier headline
@@ -116,8 +116,6 @@ Full district table (n ≥ 50):
    Until that runs, no ward finding can be stated.
 2. **Earlier years (e.g. 2019)** — needed for any growth-since-2019 claim.
 3. **Police.uk crime data** — needed for the trade-off question (Q8).
-4. Category handling is explicit: outputs retain both categories, while the
-   dashboard and headline queries use category A.
 
 ## Limitations to keep in the README
 

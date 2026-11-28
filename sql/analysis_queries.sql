@@ -10,6 +10,7 @@ WITH ranked AS (
            COUNT(*) OVER (PARTITION BY ward_code) AS n
     FROM properties
     WHERE ppd_category = 'A'
+      AND ward_code IS NOT NULL
       AND strftime('%Y', date_of_transfer) = '2025'
 )
 SELECT ward_code, AVG(price) AS median_price_2025, MAX(n) AS sales
@@ -26,6 +27,7 @@ WITH med AS (
            COUNT(*) OVER (PARTITION BY ward_code) AS n
     FROM properties
     WHERE ppd_category = 'A'
+      AND ward_code IS NOT NULL
       AND strftime('%Y', date_of_transfer) = '2025'
 )
 SELECT ward_code,
@@ -45,6 +47,7 @@ WITH yearly AS (
            COUNT(*) OVER (PARTITION BY ward_code, strftime('%Y', date_of_transfer)) AS n
     FROM properties
     WHERE ppd_category = 'A'
+      AND ward_code IS NOT NULL
 )
 , medians AS (
     SELECT ward_code, yr, AVG(price) AS median_price
@@ -66,6 +69,7 @@ WITH yearly AS (
            COUNT(*) OVER (PARTITION BY ward_code, strftime('%Y', date_of_transfer)) AS n
     FROM properties
     WHERE ppd_category = 'A'
+      AND ward_code IS NOT NULL
       AND strftime('%Y', date_of_transfer) IN ('2019', '2025')
 )
 , medians AS (
@@ -92,6 +96,7 @@ SELECT ward_code, property_type, COUNT(*) AS sales,
        AVG(price) AS mean_price
 FROM properties
 WHERE ppd_category = 'A'
+  AND ward_code IS NOT NULL
   AND strftime('%Y', date_of_transfer) = '2025'
 GROUP BY ward_code, property_type
 ORDER BY ward_code, mean_price DESC;
@@ -117,6 +122,7 @@ LIMIT 24;
 --     crime_monthly table, to join to Q2's affordability ranking
 SELECT ward_code, COUNT(*) AS crime_rows, SUM(crime_count) AS total_crimes
 FROM crime_monthly
-WHERE month >= date('now', '-12 months', 'start of month')
+WHERE ward_code IS NOT NULL
+  AND month >= strftime('%Y-%m', date('now', 'start of month', '-11 months'))
 GROUP BY ward_code
 ORDER BY total_crimes DESC;
