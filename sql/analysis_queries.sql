@@ -12,7 +12,7 @@ WITH ranked AS (
     WHERE ppd_category = 'A'
       AND strftime('%Y', date_of_transfer) = '2025'
 )
-SELECT ward_code, AVG(price) AS median_price_2025, COUNT(*) AS sales
+SELECT ward_code, AVG(price) AS median_price_2025, MAX(n) AS sales
 FROM ranked
 WHERE rn IN ((n + 1) / 2, (n + 2) / 2)
 GROUP BY ward_code
@@ -30,6 +30,7 @@ WITH med AS (
 )
 SELECT ward_code,
        AVG(price) AS median_price,
+       MAX(n) AS sales,
        ROUND(AVG(price) * 1.0 / 35989, 2) AS price_to_income_ratio,
        ROUND(AVG(price) * 1.0 / 38556, 2) AS ratio_if_workplace_pay_used
 FROM med
@@ -86,7 +87,7 @@ FROM medians
 GROUP BY ward_code
 ORDER BY growth_since_2019_pct DESC;
 
--- Q5. Median price by property type within each ward (2025)
+-- Q5. Mean price by property type within each ward (2025)
 SELECT ward_code, property_type, COUNT(*) AS sales,
        AVG(price) AS mean_price
 FROM properties
@@ -95,7 +96,7 @@ WHERE ppd_category = 'A'
 GROUP BY ward_code, property_type
 ORDER BY ward_code, mean_price DESC;
 
--- Q6. New-build premium: median new-build vs existing, city-wide by year
+-- Q6. Mean new-build vs existing price, city-wide by year
 SELECT strftime('%Y', date_of_transfer) AS yr, new_build, COUNT(*) AS sales,
        AVG(price) AS mean_price
 FROM properties
