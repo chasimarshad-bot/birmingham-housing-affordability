@@ -109,7 +109,7 @@ Files:
 
 ## AI use and privacy
 
-**How this project was made:** in collaboration with Muse (Baz, the AI assistant). AI was used extensively in planning, analysis, coding, and deployment — including the project structure, cleaning script, SQL queries, Streamlit dashboard, and Power BI guide.
+**How this project was made:** in collaboration with Muse (Baz, the AI assistant). AI was used in planning, analysis and deployment.
 
 **Who decided what:** the structure was laid down by Asim, inspected by Asim, and the final go-ahead was Asim's. AI proposed and drafted; Asim was the final arbiter on every finding, figure, and publication decision.
 
