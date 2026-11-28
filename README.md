@@ -24,11 +24,12 @@ Stack: Python (pandas, Plotly) · SQL (SQLite / PostgreSQL) · Streamlit · Powe
 | ONS Annual Survey of Hours and Earnings (ASHE) 2025, provisional | Median full-time pay | Birmingham **residents**: £35,989/yr (April 2025). People **working in** Birmingham: £38,556/yr. Use the resident figure for affordability it is the pay of people who live there. Source: https://www.birmingham.gov.uk/download/downloads/id/2867/average_earnings_2023.pdf (Birmingham City Council summary of ASHE 2025) and ONS ASHE Table 8.7a (residents) / 7.7a (workplace) |
 | ONS Census 2021 / Index of Multiple Deprivation | Income, tenure, deprivation by ward / LSOA | Via ONS / GOV.UK — add the exact download link when you pull it |
 | Police.uk — Crime and ASB, monthly | Crime type, month, LSOA code/name, anonymised lat/lon | https://data.police.uk/about/ — monthly archives at `https://data.police.uk/data/archive/[year]-[month].zip`, Oct 2023–Sep 2026 at time of checking. Use the Custom CSV Download for West Midlands Police only — do not download the 19m-row national dump |
-| ONS National Statistics Postcode Lookup (NSPL) | Postcode → ward / LSOA / local authority | Use this to map each sale's postcode to a ward. Do not guess ward from postcode district alone |
+| ONS National Statistics Postcode Lookup (NSPL) | Postcode → ward / LSOA / local authority | Download the latest quarterly CSV from [ONS postcode products](https://www.ons.gov.uk/methodology/geography/geographicalproducts/postcodeproducts); use it to map postcodes to wards. Do not guess ward from postcode district alone |
 
 Attribution (required): "Contains HM Land Registry data © Crown copyright
 and database right 2021. This data is licensed under the Open Government
-Licence v3.0." Aggregate by ward  "do not publish individual addresses".
+Licence v3.0." Keep full addresses out of published outputs; aggregate
+findings by postcode district or ward.
 
 ## Quick start
 
@@ -41,12 +42,33 @@ pip install -r requirements.txt
 #    and data/birmingham.db)
 python src/clean_price_paid.py --year 2025
 
-# 2. Run the analysis queries
+# 2. Add local historical years for growth analysis (database only; does not
+#    replace the committed 2025 dashboard CSV)
+for year in 2019 2020 2021 2022 2023 2024; do
+  python src/clean_price_paid.py --year "$year"
+done
+
+# 3. Map full postcodes to wards and create the local LSOA-to-ward crosswalk
+python src/map_postcodes_to_wards.py /path/to/NSPL.csv
+
+# 4. Download a Birmingham-only Police.uk custom CSV, extract it, and load it
+python src/load_crime_data.py /path/to/birmingham_crime.csv
+
+# 5. Run the analysis queries
 sqlite3 data/birmingham.db < sql/analysis_queries.sql
 
-# 3. Launch the dashboard
+# 6. Launch the dashboard
 streamlit run app.py
 ```
+
+The NSPL and crime source files stay local and are not committed. The mapper
+recognizes common NSPL field names and reports how many sale rows remain
+unmapped (for example, a postcode may have ended before the current lookup).
+It also writes `data/lsoa_ward_bham.csv`, used by the crime loader. For
+crime, use the [Police.uk custom download](https://data.police.uk/data/) to
+select West Midlands Police and the desired months; do not download the
+multi-gigabyte national archive for this project. Police.uk recommends its
+custom download for subsets of the data.
 
 Power BI second: rebuild the same measures in `powerbi/` with Power Query
 and DAX — `Affordability ratio = Median price / Median annual pay` and
@@ -59,6 +81,8 @@ README.md                  — question, sources, findings template
 requirements.txt           — pandas, plotly, streamlit
 app.py                     — Streamlit dashboard (budget / ward / property-type filters)
 src/clean_price_paid.py    — download + clean Land Registry data into CSV + SQLite
+src/map_postcodes_to_wards.py — apply local ONS NSPL lookup to property rows
+src/load_crime_data.py     — aggregate local Police.uk CSV to ward-ready totals
 sql/schema.sql             — properties, wards, earnings, crime tables
 sql/analysis_queries.sql   — 8 analytical queries (CTEs, window functions, ranking)
 notebooks/01_eda.md        — EDA plan: what to check before you trust any chart
@@ -113,7 +137,7 @@ Files:
 
 **Who decided what:** the structure was laid down by Asim, inspected by Asim, and the final go-ahead was Asim's. AI proposed and drafted; Asim was the final arbiter on every finding, figure, and publication decision.
 
-**Privacy:** this project uses only public, aggregate open data — HM Land Registry Price Paid data and ONS earnings data, both under the Open Government Licence. No personal data, names, or individual addresses are published. Results are aggregated by postcode district (and, in future, by ward). No private, personal, or identifiable data was shared with the AI assistant in building this project.
+**Privacy:** this project uses public HM Land Registry Price Paid data and ONS earnings data under the Open Government Licence. The committed dashboard CSV omits transaction identifiers, full postcodes, and property address fields; it retains postcode district and transaction attributes for analysis. Charts and findings are aggregated by area. The local, git-ignored SQLite database retains full postcodes for future ward mapping. No private data was shared with the AI assistant.
 
 ## Status
 
@@ -124,11 +148,12 @@ file (1,004,363 sales nationally), 14,143 Birmingham sales kept in
 across all rows / £235,000 for standard sales only).
 First findings written 2026-11-27 in
 `notebooks/findings_2025_district.md` — district level only; the ward
-queries (Q1–Q4) return a single blank row because `ward_code` is NULL on
-every row, and Q8 is empty because no crime data is loaded yet.
-Next step: NSPL postcode → ward mapping, then re-run Q1–Q4; and fix the
-category-B discrepancy in `src/clean_price_paid.py` (docstring says
-standard sales only, code keeps category B).
+queries (Q1–Q5) return no ward rows because `ward_code` is NULL on every
+row, and Q8 is empty because no crime data is loaded yet.
+The ward, historical-year, and crime loaders are now available. Run them
+with the local ONS and Police.uk source files above, then re-run the queries.
+The cleaning script retains both Price Paid categories; the dashboard and
+analysis queries filter to category A for headline findings.
 Jupyter notebook added 2026-11-28: `notebooks/01_eda.ipynb` (executed,
 reproduces the headline figures). `data/birmingham.db` (3.0 MB) is local
 only and git-ignored — it is a SQLite copy of the committed CSV, so it

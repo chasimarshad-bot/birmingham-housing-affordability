@@ -6,9 +6,11 @@ Usage:
 Downloads the yearly file (2025: ~129 MB) from
 https://price-paid-data.publicdata.landregistry.gov.uk/pp-<year>.csv
 keeps Birmingham postcodes (outward codes B1-B48, plus B90+ Solihull edge
-cases are EXCLUDED unless town == 'BIRMINGHAM'), standard sales only,
-and writes:
-    data/price_paid_bham_clean.csv
+cases are EXCLUDED unless town == 'BIRMINGHAM') and retains both Price Paid
+categories in its outputs. The CSV contains analysis fields only. Headline
+analysis uses standard sales (`ppd_category = 'A'`) unless stated otherwise.
+The script writes:
+    data/price_paid_bham_clean.csv  (analysis fields only; no full address fields)
     data/birmingham.db  (tables from sql/schema.sql)
 
 Price Paid has NO header row. Column order (gov.uk yearly file):
@@ -54,16 +56,25 @@ def main(year: int) -> None:
     ].copy()
     print(f"Birmingham rows (postcode or town match): {len(bham):,}")
 
-    # Standard sales only for headline analysis; keep the flag in the DB.
+    # Retain both sale categories; downstream analysis filters to category A.
     # Drop duplicates, impossible prices, and future-dated transfers.
     bham = bham.drop_duplicates(subset=["transaction_id"])
     bham = bham[(bham["price"] > 10_000) & (bham["price"] < 5_000_000)]
     bham = bham[bham["date_of_transfer"].dt.year == year]
     bham["postcode_district"] = bham["outward"]
 
-    out_csv = ROOT / "data" / "price_paid_bham_clean.csv"
-    bham.to_csv(out_csv, index=False)
-    print(f"Wrote {out_csv} ({len(bham):,} rows)")
+    # Keep the committed dashboard file useful while omitting transaction
+    # identifiers and full postcode/address fields. The local SQLite table
+    # retains postcode for future postcode-to-ward mapping.
+    public_cols = [
+        "price", "date_of_transfer", "property_type", "new_build",
+        "duration", "town", "district", "county", "ppd_category",
+        "postcode_district",
+    ]
+    if year == 2025:
+        out_csv = ROOT / "data" / "price_paid_bham_clean.csv"
+        bham[public_cols].to_csv(out_csv, index=False)
+        print(f"Wrote {out_csv} ({len(bham):,} rows)")
 
     db_path = ROOT / "data" / "birmingham.db"
     schema = (ROOT / "sql" / "schema.sql").read_text()
@@ -74,7 +85,12 @@ def main(year: int) -> None:
             "town", "district", "ppd_category"]
     rows = bham[cols].copy()
     rows["date_of_transfer"] = rows["date_of_transfer"].dt.strftime("%Y-%m-%d")
-    rows.to_sql("properties", conn, if_exists="append", index=False)
+    insert_sql = """INSERT OR REPLACE INTO properties
+        (transaction_id, price, date_of_transfer, postcode,
+         postcode_district, property_type, new_build, duration,
+         town, district, ppd_category)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+    conn.executemany(insert_sql, rows.itertuples(index=False, name=None))
     conn.execute(
         "INSERT OR IGNORE INTO earnings VALUES "
         "('Birmingham', 'resident', 2025, 35989, 'ONS ASHE Table 8.7a'),"

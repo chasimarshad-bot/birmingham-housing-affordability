@@ -1,20 +1,17 @@
 # Power BI build — Birmingham housing affordability
 
-Build this in **Power BI Desktop on Windows**. Allow about 30 minutes for
-the full row-level version, or 5 minutes for the quick version in Step 8.
-
-No `.pbix` is in this repo — a `.pbix` can only be built in Power BI
-Desktop, so build it there and save it as
-`powerbi/birmingham-housing-affordability.pbix` (do not commit a `.pbix`
-with the full data if you share the repo publicly without checking its
-size first; the CSV is public OGL data, so it is fine to keep it local).
+The repository contains the Power BI report and a three-page PDF export.
+Rebuild the report in **Power BI Desktop on Windows** after changing its
+source data or measures. Allow about 30 minutes for the full row-level
+version, or 5 minutes for the quick version in Step 8.
 
 ## What you need
 
 - Power BI Desktop (free, Windows) — already installed on Asim's PC
 - These files from this repo:
-  - `data/price_paid_bham_clean.csv` — 14,143 Birmingham sales, 2025
-    (2.0 MB; committed to the repo so Streamlit Cloud can use it too)
+  - `data/price_paid_bham_clean.csv` — 14,143 Birmingham sales, 2025;
+    includes analysis fields and postcode districts, but no full postcodes
+    or property address fields
   - `powerbi/district_summary.csv` — 44 districts, standard sales only,
     pre-aggregated (median price, price-to-income, % under £250k/£200k,
     median by property type)
@@ -52,11 +49,11 @@ In the Power Query Editor, on the `properties` query:
    S → Semi-detached, T → Terraced, F → Flat. Or add a conditional
    column instead, and keep the original code.
 5. **Check `postcode_district`:** it is already in the CSV. Do not
-   re-derive it from `postcode` unless it is blank.
-6. **Remove columns you do not need for the dashboard** (optional):
-   `transaction_id`, `paon`, `saon`, `street`, `locality`,
-   `record_status`, `outward`. Keep `postcode`, `town`, `district`,
-   `county`, `new_build`, `duration`.
+   re-derive it from a full postcode; the committed CSV intentionally
+   does not contain full postcodes.
+6. The committed dashboard CSV already omits transaction identifiers,
+   full postcodes, and address fields. Keep the available analysis fields,
+   including `town`, `district`, `county`, `new_build`, and `duration`.
 7. Home > **Close & Apply**.
 
 ## Step 3 — Load the earnings table
@@ -155,13 +152,16 @@ If you only want a dashboard to show quickly:
 
 ## Step 9 — Export for the portfolio
 
+The committed `.pbix` and PDF are the existing 2026-11-28 exports. Refresh
+the report from the current privacy-minimized CSV before replacing them.
+
 1. File > Export > **Export to PDF** — save as
    `powerbi/birmingham-housing-affordability.pdf`.
 2. Take screenshots of Page 1 and Page 2 (use the camera icon, or
    Windows Snipping Tool) and save them in `powerbi/`.
-3. Add the PDF/screenshots to the main `README.md` findings section,
-   and link the `.pbix` filename.
-4. Save the report as `powerbi/birmingham-housing-affordability.pbix`.
+3. Add the updated PDF/screenshots to the main `README.md` findings
+   section, and link the `.pbix` filename.
+4. Save the updated report as `powerbi/birmingham-housing-affordability.pbix`.
 
 ## Limitations — say these honestly on the dashboard
 
