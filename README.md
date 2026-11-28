@@ -94,6 +94,27 @@ all-rows median, including category B).
 Main limitation: postcode district is a rough proxy for ward, and
 city-wide pay is used for every district.
 
+## Power BI dashboard
+
+Built in Power BI Desktop, 2026-11-28 — 3 pages:
+
+- Page 1 — Affordability overview: Median Price £235,000, Affordability Ratio 6.53×, Sales Count 10,419, % Under £250k 58.0%
+- Page 2 — Districts ranked: table by Median Price, plus a scatter chart (Median Price vs % Under £250k, sized by Sales Count)
+- Page 3 — Property type & monthly trend: median price by property type, and sales volume by month (March 2025 spike: 1,556 sales, April: 482)
+
+Files:
+
+- [Power BI report (PDF, 3 pages)](powerbi/birmingham-housing-affordability.pdf)
+- [Power BI report (.pbix)](powerbi/birmingham-housing-affordability.pbix) — open in Power BI Desktop
+
+## AI use and privacy
+
+**How this project was made:** in collaboration with Muse (Baz, the AI assistant). AI was used extensively in planning, analysis, coding, and deployment — including the project structure, cleaning script, SQL queries, Streamlit dashboard, and Power BI guide.
+
+**Who decided what:** the structure was laid down by Asim, inspected by Asim, and the final go-ahead was Asim's. AI proposed and drafted; Asim was the final arbiter on every finding, figure, and publication decision.
+
+**Privacy:** this project uses only public, aggregate open data — HM Land Registry Price Paid data and ONS earnings data, both under the Open Government Licence. No personal data, names, or individual addresses are published. Results are aggregated by postcode district (and, in future, by ward). No private, personal, or identifiable data was shared with the AI assistant in building this project.
+
 ## Status
 
 Scaffolded 2026-11-27 by Asim and Baz. Data downloaded 2026-11-27: 2025 Price Paid
