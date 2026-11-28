@@ -96,7 +96,7 @@ city-wide pay is used for every district.
 
 ## Status
 
-Scaffolded 2026-11-27 by Baz. Data downloaded 2026-11-27: 2025 Price Paid
+Scaffolded 2026-11-27 by Asim and Baz. Data downloaded 2026-11-27: 2025 Price Paid
 file (1,004,363 sales nationally), 14,143 Birmingham sales kept in
 `data/price_paid_bham_clean.csv` and `data/birmingham.db`
 (2025-01-01 to 2025-12-23, 44 postcode districts, median price £230,000
