@@ -12,7 +12,7 @@ Stack: Python (pandas, Plotly) · SQL (SQLite / PostgreSQL) · Streamlit · Powe
 1. Which wards are most / least affordable, comparing median house price to
    local median earnings (price-to-income ratio)?
 2. Where have prices grown fastest since 2019, and where have they stalled?
-3. What is the trade-off — is a cheaper ward cheaper because of higher crime,
+3. What is the trade-off is a cheaper ward cheaper because of higher crime,
    longer commutes, or fewer good schools?
 4. Where is the best value for a first-time buyer or renter on a given budget?
 
@@ -21,14 +21,14 @@ Stack: Python (pandas, Plotly) · SQL (SQLite / PostgreSQL) · Streamlit · Powe
 | Dataset | What it gives | Source (checked 2026-11-27) |
 |---|---|---|
 | HM Land Registry Price Paid Data, yearly file | Every sale in England & Wales: price, date, postcode, property type, new-build, tenure | https://www.gov.uk/government/statistical-data-sets/price-paid-data-yearly-file — 2025 file 129 MB, 2024 file 157 MB; direct file pattern `https://price-paid-data.publicdata.landregistry.gov.uk/pp-2025.csv` |
-| ONS Annual Survey of Hours and Earnings (ASHE) 2025, provisional | Median full-time pay | Birmingham **residents**: £35,989/yr (April 2025). People **working in** Birmingham: £38,556/yr. Use the resident figure for affordability — it is the pay of people who live there. Source: https://www.birmingham.gov.uk/download/downloads/id/2867/average_earnings_2023.pdf (Birmingham City Council summary of ASHE 2025) and ONS ASHE Table 8.7a (residents) / 7.7a (workplace) |
+| ONS Annual Survey of Hours and Earnings (ASHE) 2025, provisional | Median full-time pay | Birmingham **residents**: £35,989/yr (April 2025). People **working in** Birmingham: £38,556/yr. Use the resident figure for affordability it is the pay of people who live there. Source: https://www.birmingham.gov.uk/download/downloads/id/2867/average_earnings_2023.pdf (Birmingham City Council summary of ASHE 2025) and ONS ASHE Table 8.7a (residents) / 7.7a (workplace) |
 | ONS Census 2021 / Index of Multiple Deprivation | Income, tenure, deprivation by ward / LSOA | Via ONS / GOV.UK — add the exact download link when you pull it |
 | Police.uk — Crime and ASB, monthly | Crime type, month, LSOA code/name, anonymised lat/lon | https://data.police.uk/about/ — monthly archives at `https://data.police.uk/data/archive/[year]-[month].zip`, Oct 2023–Sep 2026 at time of checking. Use the Custom CSV Download for West Midlands Police only — do not download the 19m-row national dump |
 | ONS National Statistics Postcode Lookup (NSPL) | Postcode → ward / LSOA / local authority | Use this to map each sale's postcode to a ward. Do not guess ward from postcode district alone |
 
 Attribution (required): "Contains HM Land Registry data © Crown copyright
 and database right 2021. This data is licensed under the Open Government
-Licence v3.0." Aggregate by ward — do not publish individual addresses.
+Licence v3.0." Aggregate by ward  "do not publish individual addresses".
 
 ## Quick start
 
