@@ -62,6 +62,10 @@ src/clean_price_paid.py    — download + clean Land Registry data into CSV + SQ
 sql/schema.sql             — properties, wards, earnings, crime tables
 sql/analysis_queries.sql   — 8 analytical queries (CTEs, window functions, ranking)
 notebooks/01_eda.md        — EDA plan: what to check before you trust any chart
+notebooks/01_eda.ipynb     — the executed Jupyter notebook for that EDA plan
+                           (19 cells, run 2026-11-28, no errors; reproduces
+                           the £235,000 / 6.53× headline and the district table)
+notebooks/findings_2025_district.md — written-up district findings
 powerbi/README.md          — Power BI build notes (Power Query + DAX measures)
 data/                      — generated files only; raw downloads are NOT committed
 ```
@@ -104,3 +108,7 @@ every row, and Q8 is empty because no crime data is loaded yet.
 Next step: NSPL postcode → ward mapping, then re-run Q1–Q4; and fix the
 category-B discrepancy in `src/clean_price_paid.py` (docstring says
 standard sales only, code keeps category B).
+Jupyter notebook added 2026-11-28: `notebooks/01_eda.ipynb` (executed,
+reproduces the headline figures). `data/birmingham.db` (3.0 MB) is local
+only and git-ignored — it is a SQLite copy of the committed CSV, so it
+can be rebuilt with `python src/clean_price_paid.py --year 2025`.
