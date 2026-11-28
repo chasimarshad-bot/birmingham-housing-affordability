@@ -137,7 +137,7 @@ Files:
 
 **Who decided what:** the structure was laid down by Asim, inspected by Asim, and the final go-ahead was Asim's. AI proposed and drafted; Asim was the final arbiter on every finding, figure, and publication decision.
 
-**Privacy:** this project uses public HM Land Registry Price Paid data and ONS earnings data under the Open Government Licence. The committed dashboard CSV omits transaction identifiers, full postcodes, and property address fields; it retains postcode district and transaction attributes for analysis. Charts and findings are aggregated by area. The local, git-ignored SQLite database retains full postcodes for future ward mapping. No private data was shared with the AI assistant.
+**Privacy:** this project uses public HM Land Registry Price Paid data and ONS earnings data under the Open Government Licence. The committed dashboard CSV omits transaction identifiers, full postcodes, and property address fields; it retains postcode district and transaction attributes for analysis. Charts and findings are aggregated by area. The local, git-ignored SQLite database retains full postcodes for future ward mapping. No private data was shared with the AI assistant. The committed Power BI PDF and `.pbix` predate this CSV cleanup and have not been rebuilt; review and refresh them before redistribution.
 
 ## Status
 
