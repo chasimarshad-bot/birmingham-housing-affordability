@@ -90,7 +90,8 @@ notebooks/01_eda.ipynb     — the executed Jupyter notebook for that EDA plan
                            (19 cells, run 2026-11-28, no errors; reproduces
                            the £235,000 / 6.53× headline and the district table)
 notebooks/findings_2025_district.md — written-up district findings
-powerbi/README.md          — Power BI build notes (Power Query + DAX measures)
+conclusion/                — project brief, presentation, Power BI guide, portfolio pack
+powerbi/                   — report exports, data summaries, earnings, and DAX measures
 data/                      — generated files only; raw downloads are NOT committed
 ```
 

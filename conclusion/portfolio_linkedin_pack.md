@@ -1,6 +1,5 @@
-# Project 5 pack — portfolio site + LinkedIn
-Prepared 2026-11-27 by Asim in collaboration with Muse AI, after the Streamlit test passed and the Power BI pack was built.
-Updated 2026-11-27 19:46 UTC: Streamlit is live and verified at https://birmingham-housing-affordability-z3wedcwguk6hcnqvdrayjk.streamlit.app — use that URL below, not the placeholder. A check of https://asim-arshad.lovable.app/ at 19:46 UTC showed the Birmingham project card already visible on the site, with a short description and skills but no GitHub/Streamlit link visible in the page text — verify the card's links before treating it as finished. Power BI PDF/screenshots are still to be added by Asim.
+# Portfolio and LinkedIn instructions
+Prepared 2026-11-27 and organized under `conclusion/` on 2026-11-28. This file contains copy-ready text and a publishing checklist. The Power BI report and PDF exist in `powerbi/`, but they predate the privacy-minimized CSV and should be rebuilt and inspected before redistribution; see `powerbi_instructions.md`.
 
 Repo: https://github.com/chasimarshad-bot/birmingham-housing-affordability
 Portfolio: https://asim-arshad.lovable.app/
@@ -45,7 +44,7 @@ Add section > Recommended > Add featured, paste the same GitHub URL. No extra te
 
 ## 4. Do NOT claim — these would be wrong on a portfolio / LinkedIn
 
-- **Do not say "wards".** The findings so far are by **postcode district**, not ward. Ward mapping (ONS NSPL) has not run yet; Q1–Q4 in the SQL return a blank ward row.
+- **Do not say "wards".** The findings so far are by **postcode district**, not ward. Ward mapping (ONS NSPL) has not run yet; ward queries return no results until it is loaded.
 - **Do not use £230,000 as the headline median.** That is the median across all 14,143 rows, including category-B sales. The headline, standard-sales-only figure is **£235,000** (n = 10,419).
 - **Do not rank B2 (£142,750) or B19 (£162,500) as cheapest.** B2 has only 4 standard sales and B19 only 34. Use n ≥ 50: B6, B18, B21.
 - **Do not present B48 (£435,000) / B47 (£375,000) as Birmingham's most expensive.** Their district is Bromsgrove, not Birmingham, although their postal town is Birmingham. The most expensive Birmingham district in the table is B17 (£335,000).
@@ -54,6 +53,6 @@ Add section > Recommended > Add featured, paste the same GitHub URL. No extra te
 ## 5. Publish checklist (in order)
 
 1. [ ] Deploy Streamlit Cloud from `chasimarshad-bot/birmingham-housing-affordability`, branch `main`, `app.py`; check the default £250k view shows 6,043 sales.
-2. [ ] Build the Power BI report in Power BI Desktop from the pack in `powerbi/`; check median £235,000 and affordability 6.53 with no filters; save the `.pbix` and export PDF + screenshots of pages 1–2.
+2. [ ] Rebuild the Power BI report in Power BI Desktop using `powerbi/` and `powerbi_instructions.md`; check median £235,000 and affordability 6.53 with no filters; save the `.pbix` and export PDF + screenshots of pages 1–2.
 3. [ ] Paste the two live links into sections 1–2 above, then add project 5 to the portfolio site and to LinkedIn Projects / Featured.
-4. [ ] Optional next step (not needed to publish): run the NSPL postcode → ward mapping, then re-run SQL Q1–Q4 before adding any ward claim.
+4. [ ] Optional next step (not needed to publish): run `src/map_postcodes_to_wards.py` with the local NSPL file, then re-run SQL Q1–Q4 before adding any ward claim.

@@ -3,14 +3,14 @@
 // File: powerbi/dax_measures.dax
 // How to use: in Power BI Desktop, go to the `properties` table
 // (rename the imported CSV query to `properties` first — see
-// powerbi/README.md Step 1), then Home > New measure, paste one measure
+// conclusion/powerbi_instructions.md Step 1), then Home > New measure, paste one measure
 // at a time, and rename it to the name before the `=` sign.
 //
 // Table names used here:
 //   properties        — the full cleaned CSV, data/price_paid_bham_clean.csv
 //                       (standard sales only, filtered in Power Query)
 //   earnings          — powerbi/earnings.csv (ONS ASHE 2025)
-//   'Date'            — a Date table built with CALENDAR (see README Step 4)
+//   'Date'            — a Date table built with CALENDAR (see conclusion/powerbi_instructions.md Step 4)
 //   district_summary  — powerbi/district_summary.csv (pre-aggregated;
 //                       use its columns directly, do NOT re-apply MEDIAN
 //                       to them — they are already medians)
