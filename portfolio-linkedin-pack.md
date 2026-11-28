@@ -1,5 +1,5 @@
 # Project 5 pack — portfolio site + LinkedIn
-Prepared 2026-11-27 for Asim, after the Streamlit test passed and the Power BI pack was built.
+Prepared 2026-11-27 by Asim in collaboration with Muse AI, after the Streamlit test passed and the Power BI pack was built.
 Updated 2026-11-27 19:46 UTC: Streamlit is live and verified at https://birmingham-housing-affordability-z3wedcwguk6hcnqvdrayjk.streamlit.app — use that URL below, not the placeholder. A check of https://asim-arshad.lovable.app/ at 19:46 UTC showed the Birmingham project card already visible on the site, with a short description and skills but no GitHub/Streamlit link visible in the page text — verify the card's links before treating it as finished. Power BI PDF/screenshots are still to be added by Asim.
 
 Repo: https://github.com/chasimarshad-bot/birmingham-housing-affordability
