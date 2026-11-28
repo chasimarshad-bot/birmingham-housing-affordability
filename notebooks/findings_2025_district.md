@@ -1,6 +1,6 @@
 # Findings — 2025 Price Paid, district level (not ward level yet)
 
-Checked 2026-11-27 by Baz, from `data/birmingham.db` /
+Checked 2026-11-27 by Asim, from `data/birmingham.db` /
 `data/price_paid_bham_clean.csv`.
 
 ## What the SQL actually did
