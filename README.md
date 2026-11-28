@@ -127,9 +127,9 @@ First findings written 2026-11-27 in
 `notebooks/findings_2025_district.md` — district level only; the ward
 queries (Q1–Q4) return a single blank row because `ward_code` is NULL on
 every row, and Q8 is empty because no crime data is loaded yet.
-Next step: NSPL postcode → ward mapping, then re-run Q1–Q4; and fix the
-category-B discrepancy in `src/clean_price_paid.py` (docstring says
-standard sales only, code keeps category B).
+Next step: NSPL postcode → ward mapping, then re-run Q1–Q4. The cleaning
+script retains both Price Paid categories; the dashboard and analysis
+queries filter to category A for headline findings.
 Jupyter notebook added 2026-11-28: `notebooks/01_eda.ipynb` (executed,
 reproduces the headline figures). `data/birmingham.db` (3.0 MB) is local
 only and git-ignored — it is a SQLite copy of the committed CSV, so it

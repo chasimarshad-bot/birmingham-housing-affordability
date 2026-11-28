@@ -6,8 +6,10 @@ Usage:
 Downloads the yearly file (2025: ~129 MB) from
 https://price-paid-data.publicdata.landregistry.gov.uk/pp-<year>.csv
 keeps Birmingham postcodes (outward codes B1-B48, plus B90+ Solihull edge
-cases are EXCLUDED unless town == 'BIRMINGHAM'), standard sales only,
-and writes:
+cases are EXCLUDED unless town == 'BIRMINGHAM') and retains both Price Paid
+categories in its outputs. The CSV contains analysis fields only. Headline
+analysis uses standard sales (`ppd_category = 'A'`) unless stated otherwise.
+The script writes:
     data/price_paid_bham_clean.csv  (analysis fields only; no full address fields)
     data/birmingham.db  (tables from sql/schema.sql)
 
@@ -54,7 +56,7 @@ def main(year: int) -> None:
     ].copy()
     print(f"Birmingham rows (postcode or town match): {len(bham):,}")
 
-    # Standard sales only for headline analysis; keep the flag in the DB.
+    # Retain both sale categories; downstream analysis filters to category A.
     # Drop duplicates, impossible prices, and future-dated transfers.
     bham = bham.drop_duplicates(subset=["transaction_id"])
     bham = bham[(bham["price"] > 10_000) & (bham["price"] < 5_000_000)]

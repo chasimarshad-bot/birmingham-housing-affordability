@@ -26,10 +26,9 @@ The README said "median price £230,000". That is the median across **all**
 (`ppd_category = 'A'`, n = 10,419)** — the basis the queries and the
 dashboard claim to use — the median is **£235,000** (mean £261,890).
 
-Note the cleaning script's docstring says "standard sales only", but the
-code keeps category B in the file/DB and only the queries/app filter it out.
-That filter needs adding to `src/clean_price_paid.py` (or the docstring
-correcting) before the next download, so the CSV and the analysis agree.
+The cleaning script retains both categories in the CSV and database. The
+dashboard and analysis queries filter to category A, so the headline figures
+use standard sales only while category B remains available for other analysis.
 
 ## Headline findings (standard sales only, 2025)
 
@@ -117,7 +116,8 @@ Full district table (n ≥ 50):
    Until that runs, no ward finding can be stated.
 2. **Earlier years (e.g. 2019)** — needed for any growth-since-2019 claim.
 3. **Police.uk crime data** — needed for the trade-off question (Q8).
-4. Fix the category-B discrepancy in `clean_price_paid.py` (see above).
+4. Category handling is explicit: outputs retain both categories, while the
+   dashboard and headline queries use category A.
 
 ## Limitations to keep in the README
 
