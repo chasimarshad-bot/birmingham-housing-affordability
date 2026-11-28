@@ -5,15 +5,16 @@ Needs: data/price_paid_bham_clean.csv  (from src/clean_price_paid.py)
 
 Data for Streamlit Cloud
 -------------------------
-The cleaned CSV (2.0 MB, 14,143 rows) is committed to the repo at
+The cleaned CSV (about 14,000 rows) is committed to the repo at
 data/price_paid_bham_clean.csv, so Streamlit Cloud can read it from the
-repo checkout. That is the intended setup — see .gitignore, which
+repo checkout. It omits transaction identifiers, full postcodes and
+property address fields. That is the intended setup — see .gitignore, which
 ignores data/*.csv EXCEPT this file.
 
 Why commit it? HM Land Registry Price Paid Data is public data published
 under the Open Government Licence v3.0. The 129 MB yearly source file is
-far too large to download on every Cloud start, and a 2.0 MB cleaned file
-is well under GitHub's 100 MB per-file limit.
+far too large to download on every Cloud start, and the cleaned file is
+small enough to serve efficiently from the repository.
 
 Fallback: if the local file is missing (e.g. a fresh clone without the
 data file), the app tries the same file from the GitHub raw URL

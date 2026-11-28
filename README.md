@@ -28,7 +28,8 @@ Stack: Python (pandas, Plotly) · SQL (SQLite / PostgreSQL) · Streamlit · Powe
 
 Attribution (required): "Contains HM Land Registry data © Crown copyright
 and database right 2021. This data is licensed under the Open Government
-Licence v3.0." Aggregate by ward  "do not publish individual addresses".
+Licence v3.0." Keep full addresses out of published outputs; aggregate
+findings by postcode district or ward.
 
 ## Quick start
 
@@ -113,7 +114,7 @@ Files:
 
 **Who decided what:** the structure was laid down by Asim, inspected by Asim, and the final go-ahead was Asim's. AI proposed and drafted; Asim was the final arbiter on every finding, figure, and publication decision.
 
-**Privacy:** this project uses only public, aggregate open data — HM Land Registry Price Paid data and ONS earnings data, both under the Open Government Licence. No personal data, names, or individual addresses are published. Results are aggregated by postcode district (and, in future, by ward). No private, personal, or identifiable data was shared with the AI assistant in building this project.
+**Privacy:** this project uses public HM Land Registry Price Paid data and ONS earnings data under the Open Government Licence. The committed dashboard CSV omits transaction identifiers, full postcodes, and property address fields; it retains postcode district and transaction attributes for analysis. Charts and findings are aggregated by area. The local, git-ignored SQLite database retains full postcodes for future ward mapping. No private data was shared with the AI assistant.
 
 ## Status
 

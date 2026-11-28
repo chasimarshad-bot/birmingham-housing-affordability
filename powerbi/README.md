@@ -52,11 +52,11 @@ In the Power Query Editor, on the `properties` query:
    S → Semi-detached, T → Terraced, F → Flat. Or add a conditional
    column instead, and keep the original code.
 5. **Check `postcode_district`:** it is already in the CSV. Do not
-   re-derive it from `postcode` unless it is blank.
-6. **Remove columns you do not need for the dashboard** (optional):
-   `transaction_id`, `paon`, `saon`, `street`, `locality`,
-   `record_status`, `outward`. Keep `postcode`, `town`, `district`,
-   `county`, `new_build`, `duration`.
+   re-derive it from a full postcode; the committed CSV intentionally
+   does not contain full postcodes.
+6. The committed dashboard CSV already omits transaction identifiers,
+   full postcodes, and address fields. Keep the available analysis fields,
+   including `town`, `district`, `county`, `new_build`, and `duration`.
 7. Home > **Close & Apply**.
 
 ## Step 3 — Load the earnings table

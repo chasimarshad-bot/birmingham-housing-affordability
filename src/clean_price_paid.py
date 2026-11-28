@@ -8,7 +8,7 @@ https://price-paid-data.publicdata.landregistry.gov.uk/pp-<year>.csv
 keeps Birmingham postcodes (outward codes B1-B48, plus B90+ Solihull edge
 cases are EXCLUDED unless town == 'BIRMINGHAM'), standard sales only,
 and writes:
-    data/price_paid_bham_clean.csv
+    data/price_paid_bham_clean.csv  (analysis fields only; no full address fields)
     data/birmingham.db  (tables from sql/schema.sql)
 
 Price Paid has NO header row. Column order (gov.uk yearly file):
@@ -61,8 +61,16 @@ def main(year: int) -> None:
     bham = bham[bham["date_of_transfer"].dt.year == year]
     bham["postcode_district"] = bham["outward"]
 
+    # Keep the committed dashboard file useful while omitting transaction
+    # identifiers and full postcode/address fields. The local SQLite table
+    # retains postcode for future postcode-to-ward mapping.
+    public_cols = [
+        "price", "date_of_transfer", "property_type", "new_build",
+        "duration", "town", "district", "county", "ppd_category",
+        "postcode_district",
+    ]
     out_csv = ROOT / "data" / "price_paid_bham_clean.csv"
-    bham.to_csv(out_csv, index=False)
+    bham[public_cols].to_csv(out_csv, index=False)
     print(f"Wrote {out_csv} ({len(bham):,} rows)")
 
     db_path = ROOT / "data" / "birmingham.db"
