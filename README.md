@@ -47,6 +47,31 @@ python src/clean_price_paid.py --year 2025
 for year in 2019 2020 2021 2022 2023 2024; do
   python src/clean_price_paid.py --year "$year"
 done
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Download + clean Price Paid (downloads the 2025 yearly file, ~129 MB,
+#    keeps Birmingham postcodes only, writes data/price_paid_bham_clean.csv
+#    and data/birmingham.db)
+python src/clean_price_paid.py --year 2025
+
+# 2. Add local historical years for growth analysis (database only; does not
+#    replace the committed 2025 dashboard CSV)
+for year in 2019 2020 2021 2022 2023 2024; do
+  python src/clean_price_paid.py --year "$year"
+done
+
+# 3. Map full postcodes to wards and create the local LSOA-to-ward crosswalk
+python src/map_postcodes_to_wards.py /path/to/NSPL.csv
+
+# 4. Download a Birmingham-only Police.uk custom CSV, extract it, and load it
+python src/load_crime_data.py /path/to/birmingham_crime.csv
+
+# 5. Run the analysis queries
+sqlite3 data/birmingham.db < sql/analysis_queries.sql
+
+# 6. Launch the dashboard
+streamlit run app.py
 
 # 3. Map full postcodes to wards and create the local LSOA-to-ward crosswalk
 python src/map_postcodes_to_wards.py /path/to/NSPL.csv
@@ -81,6 +106,8 @@ README.md                  — question, sources, findings template
 requirements.txt           — pandas, plotly, streamlit
 app.py                     — Streamlit dashboard (budget / ward / property-type filters)
 src/clean_price_paid.py    — download + clean Land Registry data into CSV + SQLite
+src/join_postcodes.py      — join sales to NSPL postcodes, summarise by LSOA, test price vs deprivation
+data/lsoa_price_summary.csv — one row per LSOA: median price, sales count, IMD rank (totals only, safe to share)
 src/map_postcodes_to_wards.py — apply local ONS NSPL lookup to property rows
 src/load_crime_data.py     — aggregate local Police.uk CSV to ward-ready totals
 sql/schema.sql             — properties, wards, earnings, crime tables
@@ -97,10 +124,28 @@ data/                      — generated files only; raw downloads are NOT commi
 
 ## Findings (verified 2026-11-27 — see `notebooks/findings_2025_district.md`)
 
-District level only so far — ward mapping (NSPL) has not run yet, so no
+District level and ward mapping (NSPL) has been run , so
 ward finding can be stated. Standard sales only (`ppd_category = 'A'`,
 n = 10,419 of 14,143 rows; the £230,000 figure quoted earlier was the
 all-rows median, including category B).
+## Neighbourhood (LSOA) findings (added 2026-11-29)
+
+Sales were joined to the ONS NSPL (August 2026) on full postcode. Only live
+postcodes inside Birmingham were kept, which removed 2,028 sales from
+neighbouring areas (e.g. Solihull, Sandwell) that use B postcodes.
+
+- 12,115 sales matched; 601 LSOAs have at least one sale.
+- 29 LSOAs have fewer than 5 sales and are flagged `low_sales`, not deleted.
+- Deprivation (IMD rank, low = more deprived) and median price are
+  positively correlated: 0.55 with all LSOAs, 0.58 excluding low-sales ones.
+- Comparing terraced houses only (382 LSOAs with 5+ sales) gives 0.65,
+  because mixing flats and houses adds noise.
+- Outlier: E01033618 (IMD rank 29,438, median £130,000). All 7 sales are
+  leasehold flats, so it is a flat-heavy area, not an error.
+
+Limitation: correlation shows a tendency, not cause. This LSOA analysis
+uses all sale categories, so its figures differ from the standard-sales
+(category A) headline above.
 
 - City-wide median (standard sales): **£235,000** — **6.53×** Birmingham
   resident median pay (£35,989).
