@@ -175,7 +175,7 @@ Built in Power BI Desktop, 2026-11-29 — 4 pages:
 
 Files:
 
-- [Power BI report (PDF, 3 pages)](powerbi/birmingham-housing-affordability.pdf)
+- [Power BI report (PDF, 4 pages)](powerbi/birmingham-housing-affordability.pdf)
 - [Power BI report (.pbix)](powerbi/birmingham-housing-affordability.pbix) — open in Power BI Desktop
 
 ## AI use and privacy
