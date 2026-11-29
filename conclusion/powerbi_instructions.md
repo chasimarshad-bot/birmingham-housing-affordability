@@ -18,6 +18,7 @@ version, or 5 minutes for the quick version in Step 8.
   - `powerbi/earnings.csv` — ONS ASHE 2025 median pay (resident £35,989,
     workplace £38,556)
   - `powerbi/dax_measures.dax` — copy-paste DAX measures for this guide
+  -  `data/lsoa_price_summary.csv` — 601 neighbourhoods (LSOAs): median price, sales count, IMD rank and a `low_sales` flag; totals only, no postcodes (used for Page 4)
 
 Verified headline numbers to check against (standard sales only,
 `ppd_category = "A"`, n = 10,419): city-wide median **£235,000**,
