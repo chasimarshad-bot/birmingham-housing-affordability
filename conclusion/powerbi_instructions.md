@@ -107,7 +107,7 @@ range, name `Budget`, 100,000–600,000, increment 10,000, default
 Then add the `% in Budget` measure from the DAX file, and add
 `Budget[Budget]` as a slicer.
 
-## Step 7 — Build the report (3 pages)
+## Step 7 — Build the report (4 pages)
 
 ### Page 1 — Affordability overview
 - Cards: `Median Price`, `Affordability Ratio`, `Sales Count`,
@@ -134,6 +134,20 @@ Then add the `% in Budget` measure from the DAX file, and add
   March 2025 volume spike (1,556 sales) then April (482).
   Label it as a **volume** story, not a price trend.
 - Card: `New-build Premium %` (expect about +25.9%).
+
+### Page 4 — Price vs deprivation by neighbourhood (LSOA)
+
+Data: `data/lsoa_price_summary.csv` (601 rows, one per LSOA). Load it with
+Get Data > Text/CSV. It is a separate small table, so no relationship to the
+sales table is needed.
+
+1. Insert a **Scatter chart**.
+2. X-axis: `imd_rank` (low = more deprived, high = less deprived).
+3. Y-axis: `median_price` (set to Median, not Sum).
+4. Details: `lsoa21cd`, so each dot is one neighbourhood.
+5. Size: `sales`, so well-evidenced areas show as bigger dots.
+6. Add a slicer on `low_sales` and set it to False to hide thin areas.
+7. Add a text box: "Correlation 0.58 (572 LSOAs with 5+ sales). A tendency, not a cause."
 
 Format all money as £ with 0 decimals, ratios as 1 decimal with ×
 in the title (Power BI has no × format — put it in the visual title).
@@ -182,6 +196,8 @@ or redistributing these artifacts.
   earnings are not published, so district ratios overstate precision.
 - **2025 covers 1 Jan–23 Dec only**, and late-December registrations
   may still lag.
+  - Page 4 mixes flats and houses in each LSOA median. Terraced-only gives a
+  stronger link (0.65), so the page understates the pattern.
 
 ## Troubleshooting
 
