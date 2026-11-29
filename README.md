@@ -166,11 +166,12 @@ city-wide pay is used for every district.
 
 ## Power BI dashboard
 
-Built in Power BI Desktop, 2026-11-28 — 3 pages:
+Built in Power BI Desktop, 2026-11-29 — 4 pages:
 
 - Page 1 — Affordability overview: Median Price £235,000, Affordability Ratio 6.53×, Sales Count 10,419, % Under £250k 58.0%
 - Page 2 — Districts ranked: table by Median Price, plus a scatter chart (Median Price vs % Under £250k, sized by Sales Count)
 - Page 3 — Property type & monthly trend: median price by property type, and sales volume by month (March 2025 spike: 1,556 sales, April: 482)
+- Page 4 - District level and ward mapping (NSPL)
 
 Files:
 
