@@ -21,6 +21,7 @@ data file), the app tries the same file from the GitHub raw URL
 (https://raw.githubusercontent.com/chasimarshad-bot/birmingham-housing-affordability/main/data/price_paid_bham_clean.csv).
 If that also fails, it stops with a clear message instead of crashing.
 """
+
 from pathlib import Path
 
 import pandas as pd
@@ -65,36 +66,52 @@ df = df[df["ppd_category"] == "A"]  # standard sales only
 
 budget = st.sidebar.slider("Your max budget (£)", 100_000, 600_000, 250_000, 10_000)
 prop_types = st.sidebar.multiselect(
-    "Property type", ["D", "S", "T", "F"],
+    "Property type",
+    ["D", "S", "T", "F"],
     default=["D", "S", "T", "F"],
-    format_func=lambda c: {"D": "Detached", "S": "Semi-detached",
-                           "T": "Terraced", "F": "Flat"}[c])
-towns = st.sidebar.multiselect("Town / district", sorted(df["town"].dropna().unique()),
-                               default=sorted(df["town"].dropna().unique()))
+    format_func=lambda c: {
+        "D": "Detached",
+        "S": "Semi-detached",
+        "T": "Terraced",
+        "F": "Flat",
+    }[c],
+)
+towns = st.sidebar.multiselect(
+    "Town / district",
+    sorted(df["town"].dropna().unique()),
+    default=sorted(df["town"].dropna().unique()),
+)
 
 selected = df[(df["property_type"].isin(prop_types)) & (df["town"].isin(towns))]
 
 # District medians use all selected sales (not just those in budget), and only
 # districts with at least MIN_SALES standard sales are ranked.
-district_stats = (selected.groupby("postcode_district")["price"]
-                  .agg(median_price="median", sales="count")
-                  .reset_index())
+district_stats = (
+    selected.groupby("postcode_district")["price"]
+    .agg(median_price="median", sales="count")
+    .reset_index()
+)
 district_stats = district_stats[district_stats["sales"] >= MIN_SALES]
-district_stats["price_to_income"] = (district_stats["median_price"] / MEDIAN_PAY).round(2)
+district_stats["price_to_income"] = (district_stats["median_price"] / MEDIAN_PAY).round(
+    2
+)
 district_stats = district_stats.sort_values("median_price")
 
-view = selected[(selected["price"] <= budget)
-                & (selected["postcode_district"].isin(district_stats["postcode_district"]))]
+view = selected[
+    (selected["price"] <= budget)
+    & (selected["postcode_district"].isin(district_stats["postcode_district"]))
+]
 by_area = district_stats[district_stats["median_price"] <= budget]
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Sales in your budget", f"{len(view):,}")
 if len(by_area):
     cheapest = by_area.iloc[0]
-    col2.metric("Cheapest district (median)",
-                f"{cheapest['postcode_district']} · £{cheapest['median_price']:,.0f}")
-    col3.metric("Median price-to-income (cheapest)",
-                f"{cheapest['price_to_income']}×")
+    col2.metric(
+        "Cheapest district (median)",
+        f"{cheapest['postcode_district']} · £{cheapest['median_price']:,.0f}",
+    )
+    col3.metric("Median price-to-income (cheapest)", f"{cheapest['price_to_income']}×")
 else:
     col2.metric("Cheapest district (median)", "—")
     col3.metric("Median price-to-income (cheapest)", "—")
@@ -106,16 +123,33 @@ if view.empty or by_area.empty:
     )
     st.stop()
 
-fig = px.bar(by_area, x="postcode_district", y="median_price",
-             color="price_to_income",
-             title=f"Districts whose median price is within your budget ({MIN_SALES}+ sales)",
-             labels={"median_price": "Median price (£)",
-                     "postcode_district": "Postcode district"})
+fig = px.bar(
+    by_area,
+    x="postcode_district",
+    y="median_price",
+    color="price_to_income",
+    title=f"Districts whose median price is within your budget ({MIN_SALES}+ sales)",
+    labels={
+        "median_price": "Median price (£)",
+        "postcode_district": "Postcode district",
+    },
+)
 st.plotly_chart(fig, width="stretch")
 st.dataframe(by_area, width="stretch")
-st.caption(f"Only postcode districts with at least {MIN_SALES} standard sales are "
-           "ranked; smaller districts are left out so a handful of sales "
-           "cannot make an area look cheapest.")
-st.caption("Ward-level view comes next: map each postcode via the ONS "
-           "National Statistics Postcode Lookup, then join to wards in "
-           "sql/schema.sql — postcode district is only a rough proxy.")
+st.caption(
+    f"Only postcode districts with at least {MIN_SALES} standard sales are "
+    "ranked; smaller districts are left out so a handful of sales "
+    "cannot make an area look cheapest."
+)
+st.caption(
+    "Ward-level view comes next: map each postcode via the ONS "
+    "National Statistics Postcode Lookup, then join to wards in "
+    "sql/schema.sql — postcode district is only a rough proxy."
+)
+st.divider()
+st.header("Price vs deprivation by neighbourhood")
+
+lsoa = pd.read_csv(Path(__file__).parent / "data" / "lsoa_price_summary.csv")
+hide_thin = st.checkbox("Hide neighbourhoods with fewer than 5 sales", value=True)
+if hide_thin:
+    lsoa = lsoa[~lsoa["low_sales"]]
